@@ -12,6 +12,7 @@ de Datos, utilizando Databricks, SQL y GitHub.
 - Git y GitHub
 - SQL avanzado: CTEs y Window Functions
 - Análisis Exploratorio de Datos (EDA)
+- Delta Lake y arquitectura Medallion
 
 ## Semana 2 — SQL avanzado y EDA
 
@@ -60,27 +61,61 @@ El análisis exploratorio se realizó sobre
 - 134.227 registros adicionales en grupos
   potencialmente duplicados según precio y URL.
 
-### Evaluación general de calidad
 
-Según los controles definidos en el proyecto:
+---
 
-| Indicador | Resultado |
+## Semana 3 — Arquitectura Medallion
+
+### Pipeline Bronze → Silver
+
+Implementación de un pipeline de ingeniería de
+datos inmobiliarios utilizando Databricks SQL,
+Delta Lake y Unity Catalog.
+
+El objetivo fue transformar los datos originales
+de Bronze en registros estructurados y validados
+para su almacenamiento en Silver.
+
+### Transformaciones realizadas
+
+- Conversión de tipos mediante `TRY_CAST`.
+- Limpieza de precios y superficies inválidas.
+- Tratamiento de valores especiales, como
+  `antiguedad = 999`.
+- Selección de registros con `ROW_NUMBER()`.
+- Estandarización geográfica de partidos y regiones.
+- Cálculo de `precio_por_m2`.
+- Incorporación de metadatos de procesamiento.
+- Validaciones de calidad y auditoría del pipeline.
+
+### Resultados
+
+| Indicador | Registros |
 |---|---:|
-| Registros válidos | 7.567 (0,61 %) |
-| Registros inválidos | 1.238.564 (99,39 %) |
+| Bronze | 1.246.131 |
+| Silver | 1.062.003 |
+| No incorporados | 184.128 |
+| Porcentaje conservado | 85,22 % |
 
-**Importante:** El elevado porcentaje de
-registros clasificados como inválidos está
-fuertemente relacionado con el valor 999
-en la columna antiguedad.
+La validación previa a la carga confirmó
+cero partidos, precios y superficies inválidos
+según las reglas evaluadas.
 
-Esto no significa que el 99,39 % de los registros
-deba eliminarse, ya que muchas propiedades
-pueden conservar información útil en otras variables.
+También se comprobó que `silver_carga`
+y la tabla Silver tenían la misma cantidad
+de registros.
 
+### Limitaciones
 
-## Próximos pasos
+- La deduplicación por precio y URL no garantiza
+  que todos los registros sean idénticos.
+- La clasificación geográfica de regiones
+  todavía puede mejorarse.
+- La ejecución integral del notebook desde cero
+  aún no ha sido verificada.
 
-Diseñar una capa Silver con reglas de conversión
-de tipos, estandarización, tratamiento de valores
-faltantes y validación de posibles duplicados.
+### Archivos de la Semana 3
+
+- [Notebook de Arquitectura Medallion](semana-03-arquitectura-medallion/03_Arquitectura_Medallion.ipynb)
+- [Documentación completa](semana-03-arquitectura-medallion/README.md)
+
